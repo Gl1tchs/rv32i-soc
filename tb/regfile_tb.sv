@@ -49,6 +49,13 @@ module regfile_tb;
         assert (rdata2 === 32'hFFFF_FFFF)
         else $fatal(1, "FAIL: x7 expected 0xFFFF_FFFF, got 0x%08h", rdata2);
 
+        write_reg(5'd0, 32'hDEAD_BEEF);
+        raddr1 = 5'd0;
+        #1;
+
+        assert (rdata1 === 32'h0000_0000)
+        else $fatal(1, "FAIL, x0 expected 0x0000_0000, got 0x%08h", rdata1);
+
         $display("PASS: All regfile tests passed.");
         $finish;
     end
