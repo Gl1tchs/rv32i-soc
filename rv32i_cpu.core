@@ -1,0 +1,72 @@
+CAPI=2:
+name: berke:cpu:rv32i_core:0.1.0
+description: RV32I RISC-V processor core and functional units
+
+filesets:
+  files_rtl:
+    files:
+      - rtl/cpu_pkg.sv
+      - rtl/alu.sv
+      - rtl/regfile.sv
+    file_type: systemVerilogSource
+
+  files_tb_alu:
+    files:
+      - tb/alu_tb.sv
+    file_type: systemVerilogSource
+
+  files_tb_regfile:
+    files:
+      - tb/regfile_tb.sv
+    file_type: systemVerilogSource
+
+targets:
+  default: &default_target
+    filesets:
+      - files_rtl
+    toplevel: alu
+
+  lint:
+    <<: *default_target
+    default_tool: verilator
+    tools:
+      verilator:
+        mode: lint-only
+        verilator_options:
+          - "-Wall"
+
+  sim_alu:
+    filesets:
+      - files_rtl
+      - files_tb_alu
+    toplevel: alu_tb
+    default_tool: verilator
+    tools:
+      verilator:
+        verilator_options:
+          - "--binary"
+          - "--timing"
+          - "--timescale 1ns/1ps"
+          - "-Wall"
+          - "--trace"
+          - "-j 0"
+      icarus:
+        iverilog_options:
+          - "-g2012"
+          - "-Wall"
+
+  sim_regfile:
+    filesets:
+      - files_rtl
+      - files_tb_regfile
+    toplevel: regfile_tb
+    default_tool: verilator
+    tools:
+      verilator:
+        verilator_options:
+          - "--binary"
+          - "--timing"
+          - "--timescale 1ns/1ps"
+          - "-Wall"
+          - "--trace"
+          - "-j 0"
