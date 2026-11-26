@@ -1,0 +1,133 @@
+CAPI=2:
+name: berke:soc:tangnano20k_soc:0.1.0
+description: RV32I SoC top-level for Sipeed Tang Nano 20K
+
+filesets:
+  files_soc:
+    depend:
+      - berke:cpu:rv32i_core:0.1.0
+    files:
+      - rtl/imem.sv
+      - rtl/dmem.sv
+      - rtl/uart_tx.sv
+      - rtl/soc_top.sv
+    file_type: systemVerilogSource
+
+  files_constr:
+    files:
+      - constr/tangnano20k.cst:
+          file_type: CST
+      - constr/yosys_slang.tcl:
+          file_type: user
+          copyto: yosys_slang.tcl
+
+  files_firmware:
+    files:
+      - sw/build/program.hex:
+          file_type: user
+          copyto: program.hex
+
+  files_tb_uart_tx:
+    files:
+      - tb/uart_tx_tb.sv
+    file_type: systemVerilogSource
+
+  files_tb_soc_top:
+    files:
+      - tb/soc_top_tb.sv
+    file_type: systemVerilogSource
+
+  files_tb_all:
+    files:
+      - tb/alu_tb.sv
+      - tb/regfile_tb.sv
+      - tb/imm_gen_tb.sv
+      - tb/decoder_tb.sv
+      - tb/cpu_core_tb.sv
+      - tb/uart_tx_tb.sv
+      - tb/soc_top_tb.sv
+      - tb/soc_all_tb.sv
+    file_type: systemVerilogSource
+
+parameters:
+  RUN_ALL_TB:
+    datatype: bool
+    paramtype: vlogdefine
+
+targets:
+  default: &default_target
+    filesets:
+      - files_soc
+    toplevel: soc_top
+
+  lint:
+    <<: *default_target
+    flow: lint
+    flow_options:
+      tool: verilator
+      verilator_options:
+        - "-Wall"
+
+  sim_base: &sim_base
+    flow: sim
+    flow_options:
+      tool: verilator
+      verilator_options:
+        - "--binary"
+        - "--timing"
+        - "--timescale 1ns/1ps"
+        - "-Wall"
+        - "--trace"
+        - "-j 0"
+
+  sim_uart_tx:
+    <<: *sim_base
+    filesets:
+      - files_soc
+      - files_tb_uart_tx
+    toplevel: uart_tx_tb
+
+  sim_soc_top:
+    <<: *sim_base
+    filesets:
+      - files_soc
+      - files_tb_soc_top
+    toplevel: soc_top_tb
+
+  sim_all:
+    <<: *sim_base
+    filesets:
+      - files_soc
+      - files_tb_all
+    parameters:
+      - RUN_ALL_TB=true
+    toplevel: soc_all_tb
+
+  # Build bitstream with Yosys (slang) + nextpnr-himbaechel + gowin_pack
+  # and program volatile SRAM with openFPGALoader (-b tangnano20k)
+  tangnano20k:
+    flow: apicula
+    flow_options: &tangnano20k_opts
+      board: tangnano20k
+      yosys_template: yosys_slang.tcl
+      yosys_synth_options:
+        - "-family"
+        - "gw2a"
+      nextpnr_options:
+        - "--freq"
+        - "27"
+    filesets: &tangnano20k_filesets
+      - files_soc
+      - files_constr
+      - files_firmware
+    toplevel: soc_top
+
+  # Same build flow, but program persistent SPI Flash with openFPGALoader -f
+  tangnano20k_flash:
+    flow: apicula
+    flow_options:
+      <<: *tangnano20k_opts
+      openfpgaloader_options:
+        - "-f"
+    filesets: *tangnano20k_filesets
+    toplevel: soc_top

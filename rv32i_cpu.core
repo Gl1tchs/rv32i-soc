@@ -8,6 +8,9 @@ filesets:
       - rtl/cpu_pkg.sv
       - rtl/alu.sv
       - rtl/regfile.sv
+      - rtl/imm_gen.sv
+      - rtl/decoder.sv
+      - rtl/cpu_core.sv
     file_type: systemVerilogSource
 
   files_tb_alu:
@@ -20,53 +23,102 @@ filesets:
       - tb/regfile_tb.sv
     file_type: systemVerilogSource
 
+  files_tb_imm_gen:
+    files:
+      - tb/imm_gen_tb.sv
+    file_type: systemVerilogSource
+
+  files_tb_decoder:
+    files:
+      - tb/decoder_tb.sv
+    file_type: systemVerilogSource
+
+  files_tb_cpu_core:
+    files:
+      - tb/cpu_core_tb.sv
+    file_type: systemVerilogSource
+
+  files_tb_all:
+    files:
+      - tb/alu_tb.sv
+      - tb/regfile_tb.sv
+      - tb/imm_gen_tb.sv
+      - tb/decoder_tb.sv
+      - tb/cpu_core_tb.sv
+      - tb/cpu_all_tb.sv
+    file_type: systemVerilogSource
+
+parameters:
+  RUN_ALL_TB:
+    datatype: bool
+    paramtype: vlogdefine
+
 targets:
   default: &default_target
     filesets:
       - files_rtl
-    toplevel: alu
+    toplevel: cpu_core
 
   lint:
     <<: *default_target
-    default_tool: verilator
-    tools:
-      verilator:
-        mode: lint-only
-        verilator_options:
-          - "-Wall"
+    flow: lint
+    flow_options:
+      tool: verilator
+      verilator_options:
+        - "-Wall"
+
+  sim_base: &sim_base
+    flow: sim
+    flow_options:
+      tool: verilator
+      verilator_options:
+        - "--binary"
+        - "--timing"
+        - "--timescale 1ns/1ps"
+        - "-Wall"
+        - "--trace"
+        - "-j 0"
 
   sim_alu:
+    <<: *sim_base
     filesets:
       - files_rtl
       - files_tb_alu
     toplevel: alu_tb
-    default_tool: verilator
-    tools:
-      verilator:
-        verilator_options:
-          - "--binary"
-          - "--timing"
-          - "--timescale 1ns/1ps"
-          - "-Wall"
-          - "--trace"
-          - "-j 0"
-      icarus:
-        iverilog_options:
-          - "-g2012"
-          - "-Wall"
 
   sim_regfile:
+    <<: *sim_base
     filesets:
       - files_rtl
       - files_tb_regfile
     toplevel: regfile_tb
-    default_tool: verilator
-    tools:
-      verilator:
-        verilator_options:
-          - "--binary"
-          - "--timing"
-          - "--timescale 1ns/1ps"
-          - "-Wall"
-          - "--trace"
-          - "-j 0"
+
+  sim_imm_gen:
+    <<: *sim_base
+    filesets:
+      - files_rtl
+      - files_tb_imm_gen
+    toplevel: imm_gen_tb
+
+  sim_decoder:
+    <<: *sim_base
+    filesets:
+      - files_rtl
+      - files_tb_decoder
+    toplevel: decoder_tb
+
+  sim_cpu_core:
+    <<: *sim_base
+    filesets:
+      - files_rtl
+      - files_tb_cpu_core
+    toplevel: cpu_core_tb
+
+  sim_all:
+    <<: *sim_base
+    filesets:
+      - files_rtl
+      - files_tb_all
+    parameters:
+      - RUN_ALL_TB=true
+    toplevel: cpu_all_tb

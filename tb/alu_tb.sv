@@ -4,6 +4,9 @@ module alu_tb;
     logic [31:0] a, b, result;
     alu_op_e op;
     logic zero;
+`ifdef RUN_ALL_TB
+    logic tb_done = 1'b0;
+`endif
 
     // instantiate the device under test
     alu dut (.*);  // same as writing .op = op, .a = a ...
@@ -30,8 +33,10 @@ module alu_tb;
     endtask
 
     initial begin
+`ifndef RUN_ALL_TB
         $dumpfile("alu_tb.vcd");
         $dumpvars(0, alu_tb);
+`endif
 
         check(ALU_ADD, 32'd15, 32'd27, 32'd42);
 
@@ -46,7 +51,11 @@ module alu_tb;
         check(ALU_SRL, 32'h8000_0000, 32'd4, 32'h0800_0000);
 
         $display("PASS: All ALU tests passed.");
+`ifdef RUN_ALL_TB
+        tb_done = 1'b1;
+`else
         $finish;
+`endif
     end
 
 endmodule
