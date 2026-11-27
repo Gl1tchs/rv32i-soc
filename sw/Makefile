@@ -56,8 +56,8 @@ $(ELF): $(OBJS) link.ld
 $(BIN): $(ELF)
 	$(OBJCOPY) -O binary $< $@
 
-$(HEX): $(BIN) bin2hex.py
-	python3 bin2hex.py $< $@
+$(HEX): $(BIN) ../scripts/bin2hex.py
+	python3 ../scripts/bin2hex.py $< $@
 
 disasm: $(ELF)
 	$(OBJDUMP) -d -M numeric $(ELF) > $(DIS)

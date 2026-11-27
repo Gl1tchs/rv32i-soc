@@ -50,6 +50,16 @@ module alu_tb;
         check(ALU_SRA, 32'h8000_0000, 32'd4, 32'hF800_0000);
         check(ALU_SRL, 32'h8000_0000, 32'd4, 32'h0800_0000);
 
+        // Vector instructions
+
+        // (1,2,3,4) \cdot (4,-3,2,1) = 8
+        check(ALU_VDOT4, 32'h01_02_03_04, 32'h04_FD_02_01, 32'h00_00_00_08);
+
+        // (1,2,3,4) \cdot (4,253,2,1) = 520
+        check(ALU_VDOT4U, 32'h01_02_03_04, 32'h04_FD_02_01, 32'd520);
+
+        check(ALU_VADD4, 32'h11_22_33_44, 32'h44_33_22_11, 32'h55_55_55_55);
+
         $display("PASS: All ALU tests passed.");
 `ifdef RUN_ALL_TB
         tb_done = 1'b1;

@@ -22,6 +22,26 @@ module alu
             ALU_SRA:  result = $signed(a) >>> b[4:0];
             ALU_OR:   result = a | b;
             ALU_AND:  result = a & b;
+            ALU_VDOT4: begin
+                result = '0;
+                for (int i = 0; i < 4; i++) begin
+                    result = $signed(result) + $signed(a[i*8+:8]) * $signed(b[i*8+:8]);
+                end
+            end
+            ALU_VDOT4U: begin
+                result = '0;
+                for (int i = 0; i < 4; i++) begin
+                    result += a[i*8+:8] * b[i*8+:8];
+                end
+            end
+            ALU_VADD4: begin
+                result = {
+                    8'(a[31:24] + b[31:24]),
+                    8'(a[23:16] + b[23:16]),
+                    8'(a[15:8] + b[15:8]),
+                    8'(a[7:0] + b[7:0])
+                };
+            end
             default:  result = 32'd0;
         endcase
 

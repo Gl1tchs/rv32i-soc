@@ -12,21 +12,25 @@ package cpu_pkg;
         OP_IMM    = 7'b0010011,
         OP_REG    = 7'b0110011,
         OP_FENCE  = 7'b0001111,
-        OP_SYSTEM = 7'b1110011
+        OP_SYSTEM = 7'b1110011,
+        OP_CUSTOM0 = 7'b0001011
     } opcode_e;
 
     // Complete RV32I ALU Operations
     typedef enum logic [3:0] {
-        ALU_ADD  = 4'b0000,
-        ALU_SUB  = 4'b0001,
-        ALU_SLL  = 4'b0010,
-        ALU_SLT  = 4'b0011,
+        ALU_ADD = 4'b0000,
+        ALU_SUB = 4'b0001,
+        ALU_SLL = 4'b0010,
+        ALU_SLT = 4'b0011,
         ALU_SLTU = 4'b0100,
-        ALU_XOR  = 4'b0101,
-        ALU_SRL  = 4'b0110,
-        ALU_SRA  = 4'b0111,
-        ALU_OR   = 4'b1000,
-        ALU_AND  = 4'b1001
+        ALU_XOR = 4'b0101,
+        ALU_SRL = 4'b0110,
+        ALU_SRA = 4'b0111,
+        ALU_OR = 4'b1000,
+        ALU_AND = 4'b1001,
+        ALU_VDOT4 = 4'b1010,
+        ALU_VDOT4U = 4'b1011,
+        ALU_VADD4 = 4'b1101
     } alu_op_e;
 
     // Selects ALU Operand A
@@ -80,6 +84,12 @@ package cpu_pkg;
         F3_SH = 3'b001,
         F3_SW = 3'b010
     } funct3_store_e;
+
+    typedef enum logic [2:0] {
+        F3_VDOT4  = 3'b000,
+        F3_VDOT4U = 3'b001,
+        F3_VADD4  = 3'b010
+    } funct3_v4_e;
 
 endpackage
 

@@ -106,8 +106,8 @@ module decoder
                 branch    = 1'b1;
                 alu_b_sel = 1'b0;
                 case (funct3_branch_e'(funct3))
-                    F3_BEQ, F3_BNE:   alu_op = ALU_SUB;   // check alu.zero
-                    F3_BLT, F3_BGE:   alu_op = ALU_SLT;   // signed <
+                    F3_BEQ, F3_BNE:   alu_op = ALU_SUB;  // check alu.zero
+                    F3_BLT, F3_BGE:   alu_op = ALU_SLT;  // signed <
                     F3_BLTU, F3_BGEU: alu_op = ALU_SLTU;  // unsigned <
                     default:          alu_op = ALU_SUB;
                 endcase
@@ -143,6 +143,19 @@ module decoder
                 alu_b_sel = 1'b1;
                 alu_op    = ALU_ADD;
                 wb_sel    = WB_PC4;
+            end
+
+            OP_CUSTOM0: begin
+                reg_write = 1'b1;
+                jalr = 1'b0;
+                alu_b_sel = 1'b0;
+                wb_sel = WB_ALU;
+                case (funct3_v4_e'(funct3))
+                    F3_VDOT4:  alu_op = ALU_VDOT4;
+                    F3_VDOT4U: alu_op = ALU_VDOT4U;
+                    F3_VADD4:  alu_op = ALU_VADD4;
+                    default:   alu_op = ALU_ADD;
+                endcase
             end
 
             default: begin

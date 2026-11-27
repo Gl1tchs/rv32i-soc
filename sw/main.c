@@ -2,9 +2,10 @@
 
 /* Blink period: 5 seconds at 27 MHz (500 ms ON, 4500 ms OFF) */
 #define BLINK_PERIOD_CYCLES (5UL * CPU_CLK_HZ)
-#define BLINK_ON_CYCLES     (CPU_CLK_HZ / 2UL)
+#define BLINK_ON_CYCLES (CPU_CLK_HZ / 2UL)
 
-int main(void) {
+int main(void)
+{
     uint32_t count = 0;
 
     led_write(0x00U);
@@ -28,6 +29,21 @@ int main(void) {
 
         while ((uint32_t)(TIMER_CYCLES - period_start) < BLINK_PERIOD_CYCLES) {
         }
+
+        vec4_i8 a = { { 1, 2, 3, 4 } };
+        vec4_i8 b = { { 4, 3, 2, 1 } };
+
+        uart_puts("VDOT4: ");
+        uart_put_uint(vdot4(a, b));
+
+        vec4_i8 sum = vadd4(a, b);
+        uart_puts("\r\nVADD4: [");
+        for (int i = 0; i < 4; i++) {
+            uart_put_uint(sum.v[i]);
+            if (i < 3)
+                uart_puts(", ");
+        }
+        uart_puts("]\r\n");
 
         count++;
     }

@@ -93,7 +93,7 @@ module cpu_core
         .imm (imm)
     );
 
-    // Register file 
+    // Register file
     regfile u_regfile (
         .clk   (clk),
         .we    (reg_write),
