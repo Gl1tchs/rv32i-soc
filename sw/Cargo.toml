@@ -1,0 +1,15 @@
+[package]
+name = "firmware"
+version = "0.1.0"
+edition = "2024"
+autobins = false
+
+[lib]
+path = "src/main.rs"
+crate-type = ["staticlib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
+codegen-units = 1

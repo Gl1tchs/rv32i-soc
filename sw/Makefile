@@ -1,14 +1,16 @@
-BUILD_DIR := build
-ELF       := $(BUILD_DIR)/program.elf
-BIN       := $(BUILD_DIR)/program.bin
-HEX       := $(BUILD_DIR)/program.hex
-DIS       := $(BUILD_DIR)/program.dis
+BUILD_DIR   := build
+CARGO_DIR   := $(BUILD_DIR)/cargo
+RUST_TARGET := riscv32i-unknown-none-elf
+RUST_LIB    := $(CARGO_DIR)/$(RUST_TARGET)/release/libfirmware.a
 
-SRCS_S    := crt0.S
-SRCS_C    := main.c
-OBJS      := $(BUILD_DIR)/crt0.o $(BUILD_DIR)/main.o
+ELF := $(BUILD_DIR)/program.elf
+BIN := $(BUILD_DIR)/program.bin
+HEX := $(BUILD_DIR)/program.hex
+DIS := $(BUILD_DIR)/program.dis
 
-# Auto-detect RV32I toolchain: prefer riscv GCC if installed, else LLVM/Clang + lld
+SRCS_RS := $(wildcard src/*.rs)
+
+# Auto-detect RV32I binutils/linker toolchain: prefer riscv GCC if installed, else LLVM/Clang + lld
 RISCV_PREFIX ?= $(firstword $(foreach p,riscv32-unknown-elf- riscv-none-elf- riscv64-unknown-elf-,$(if $(shell command -v $(p)gcc 2>/dev/null),$(p))))
 
 ifneq ($(RISCV_PREFIX),)
@@ -17,11 +19,9 @@ ifneq ($(RISCV_PREFIX),)
   OBJCOPY := $(RISCV_PREFIX)objcopy
   OBJDUMP := $(RISCV_PREFIX)objdump
   SIZE    := $(RISCV_PREFIX)size
-  COMMON_FLAGS := -march=rv32i -mabi=ilp32 -ffreestanding -nostdlib -O2 -Wall -Wextra -ffunction-sections -fdata-sections
-  ASFLAGS := $(COMMON_FLAGS)
-  CFLAGS  := $(COMMON_FLAGS)
-  LDFLAGS := $(COMMON_FLAGS) -T link.ld -Wl,--gc-sections
-  LINK_CMD = $(LD) $(LDFLAGS) $(OBJS) -o $(ELF)
+  ASFLAGS := -march=rv32i -mabi=ilp32 -ffreestanding -nostdlib -O2 -ffunction-sections -fdata-sections
+  LDFLAGS := $(ASFLAGS) -T link.ld -Wl,--gc-sections
+  LINK_CMD = $(LD) $(LDFLAGS) $(BUILD_DIR)/crt0.o $(RUST_LIB) -o $(ELF)
 else
   LLVM_BIN ?= $(firstword $(foreach d,/opt/homebrew/opt/llvm@22/bin /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin,$(if $(wildcard $(d)/clang),$(d))))
   LLD_BIN  ?= $(firstword $(foreach d,/opt/homebrew/opt/lld@22/bin /opt/homebrew/opt/lld/bin /usr/local/opt/lld/bin $(LLVM_BIN),$(if $(wildcard $(d)/ld.lld),$(d))))
@@ -30,12 +30,12 @@ else
   OBJCOPY := $(if $(LLVM_BIN),$(LLVM_BIN)/llvm-objcopy,llvm-objcopy)
   OBJDUMP := $(if $(LLVM_BIN),$(LLVM_BIN)/llvm-objdump,llvm-objdump)
   SIZE    := $(if $(LLVM_BIN),$(LLVM_BIN)/llvm-size,llvm-size)
-  COMMON_FLAGS := --target=riscv32 -march=rv32i -mabi=ilp32 -ffreestanding -nostdlib -O2 -Wall -Wextra -fno-builtin -ffunction-sections -fdata-sections
-  ASFLAGS := $(COMMON_FLAGS)
-  CFLAGS  := $(COMMON_FLAGS)
+  ASFLAGS := --target=riscv32 -march=rv32i -mabi=ilp32 -ffreestanding -nostdlib -O2 -ffunction-sections -fdata-sections
   LDFLAGS := -T link.ld --gc-sections
-  LINK_CMD = $(LD) $(LDFLAGS) $(OBJS) -o $(ELF)
+  LINK_CMD = $(LD) $(LDFLAGS) $(BUILD_DIR)/crt0.o $(RUST_LIB) -o $(ELF)
 endif
+
+CARGO ?= cargo
 
 .PHONY: all disasm size clean
 
@@ -47,10 +47,10 @@ $(BUILD_DIR):
 $(BUILD_DIR)/crt0.o: crt0.S | $(BUILD_DIR)
 	$(CC) $(ASFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/main.o: main.c soc.h | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
+$(RUST_LIB): Cargo.toml .cargo/config.toml $(SRCS_RS) | $(BUILD_DIR)
+	$(CARGO) build --release --target $(RUST_TARGET) --target-dir $(CARGO_DIR) --offline
 
-$(ELF): $(OBJS) link.ld
+$(ELF): $(BUILD_DIR)/crt0.o $(RUST_LIB) link.ld
 	$(LINK_CMD)
 
 $(BIN): $(ELF)
