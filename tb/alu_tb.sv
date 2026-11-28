@@ -23,7 +23,7 @@ module alu_tb;
         else
             $fatal(
                 1,
-                "FAIL [%s]: a = 0x%08h b=0x%08h -> got 0x%08h, expected 0x%08h",
+                "FAIL [alu/%s]: a=0x%08h b=0x%08h -> got 0x%08h, expected 0x%08h",
                 t_op.name(),
                 t_a,
                 t_b,
@@ -42,7 +42,7 @@ module alu_tb;
 
         check(ALU_SUB, 32'd10, 32'd10, 32'd0);
         assert (zero === 1'b1)
-        else $fatal(1, "FAIL: zero flag not asserted when result == 0");
+        else $fatal(1, "FAIL [alu]: zero flag not asserted when result == 0");
 
         check(ALU_SLT, -32'sd5, 32'sd3, 32'd1);
         check(ALU_SLTU, 32'hFFFF_FFFB, 32'd3, 32'd0);
@@ -89,7 +89,7 @@ module alu_tb;
         // (2^31) * (2^31) = 2^62 -> high32 = 0x4000_0000
         check(ALU_MULHU, 32'h8000_0000, 32'h8000_0000, 32'h4000_0000);
 
-        $display("PASS: All ALU tests passed.");
+        $display("PASS: All alu tests passed.");
 `ifdef RUN_ALL_TB
         tb_done = 1'b1;
 `else

@@ -1,7 +1,7 @@
 CPU_CORE := berke:cpu:rv32i_core:0.1.0
 SOC_CORE := berke:soc:tangnano20k_soc:0.1.0
 
-CPU_TESTS := alu regfile imm_gen decoder cpu_core
+CPU_TESTS := alu regfile imm_gen decoder div_unit cpu_core
 SOC_TESTS := uart_tx soc_top
 
 SW_HEX     := sw/build/program.hex

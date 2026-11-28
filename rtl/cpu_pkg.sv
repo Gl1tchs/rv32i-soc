@@ -47,7 +47,8 @@ package cpu_pkg;
     typedef enum logic [1:0] {
         WB_ALU = 2'b00,  // ALU result
         WB_MEM = 2'b01,  // Data loaded from DMEM (lw/lh/lb)
-        WB_PC4 = 2'b10   // PC + 4 return address (for JAL / JALR)
+        WB_PC4 = 2'b10,  // PC + 4 return address (for JAL / JALR)
+        WB_DIV = 2'b11
     } wb_sel_e;
 
     // funct3 encodings for OP_REG and OP_IMM

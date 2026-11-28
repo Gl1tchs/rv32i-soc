@@ -43,6 +43,7 @@ filesets:
       - tb/regfile_tb.sv
       - tb/imm_gen_tb.sv
       - tb/decoder_tb.sv
+      - tb/div_unit_tb.sv
       - tb/cpu_core_tb.sv
       - tb/uart_tx_tb.sv
       - tb/soc_top_tb.sv

@@ -18,7 +18,7 @@ module imm_gen_tb;
         else
             $fatal(
                 1,
-                "FAIL [%s]: inst=0x%08h -> got 0x%08h, expected 0x%08h",
+                "FAIL [imm_gen/%s]: inst=0x%08h -> got 0x%08h, expected 0x%08h",
                 label,
                 t_inst,
                 imm,

@@ -8,6 +8,8 @@ SRCS_S    := crt0.S
 SRCS_C    := main.c
 OBJS      := $(BUILD_DIR)/crt0.o $(BUILD_DIR)/main.o
 
+IFLAGS := -I../vendor/nanoprintf/
+
 # Auto-detect RV32I toolchain: prefer riscv GCC if installed, else LLVM/Clang + lld
 RISCV_PREFIX ?= $(firstword $(foreach p,riscv32-unknown-elf- riscv-none-elf- riscv64-unknown-elf-,$(if $(shell command -v $(p)gcc 2>/dev/null),$(p))))
 
@@ -17,7 +19,7 @@ ifneq ($(RISCV_PREFIX),)
   OBJCOPY := $(RISCV_PREFIX)objcopy
   OBJDUMP := $(RISCV_PREFIX)objdump
   SIZE    := $(RISCV_PREFIX)size
-  COMMON_FLAGS := -march=rv32im -mabi=ilp32 -ffreestanding -nostdlib -O2 -Wall -Wextra -ffunction-sections -fdata-sections
+  COMMON_FLAGS := -march=rv32im -mabi=ilp32 -ffreestanding -nostdlib -O2 -Wall -Wextra -ffunction-sections -fdata-sections $(IFLAGS)
   ASFLAGS := $(COMMON_FLAGS)
   CFLAGS  := $(COMMON_FLAGS)
   LDFLAGS := $(COMMON_FLAGS) -T link.ld -Wl,--gc-sections
@@ -30,7 +32,7 @@ else
   OBJCOPY := $(if $(LLVM_BIN),$(LLVM_BIN)/llvm-objcopy,llvm-objcopy)
   OBJDUMP := $(if $(LLVM_BIN),$(LLVM_BIN)/llvm-objdump,llvm-objdump)
   SIZE    := $(if $(LLVM_BIN),$(LLVM_BIN)/llvm-size,llvm-size)
-  COMMON_FLAGS := --target=riscv32 -march=rv32im -mabi=ilp32 -ffreestanding -nostdlib -O2 -Wall -Wextra -fno-builtin -ffunction-sections -fdata-sections
+  COMMON_FLAGS := --target=riscv32 -march=rv32im -mabi=ilp32 -ffreestanding -nostdlib -O2 -Wall -Wextra -fno-builtin -ffunction-sections -fdata-sections $(IFLAGS)
   ASFLAGS := $(COMMON_FLAGS)
   CFLAGS  := $(COMMON_FLAGS)
   LDFLAGS := -T link.ld --gc-sections

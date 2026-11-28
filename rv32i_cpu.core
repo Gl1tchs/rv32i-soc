@@ -10,6 +10,7 @@ filesets:
       - rtl/regfile.sv
       - rtl/imm_gen.sv
       - rtl/decoder.sv
+      - rtl/div_unit.sv
       - rtl/cpu_core.sv
     file_type: systemVerilogSource
 
@@ -33,6 +34,11 @@ filesets:
       - tb/decoder_tb.sv
     file_type: systemVerilogSource
 
+  files_tb_div_unit:
+    files:
+      - tb/div_unit_tb.sv
+    file_type: systemVerilogSource
+
   files_tb_cpu_core:
     files:
       - tb/cpu_core_tb.sv
@@ -44,6 +50,7 @@ filesets:
       - tb/regfile_tb.sv
       - tb/imm_gen_tb.sv
       - tb/decoder_tb.sv
+      - tb/div_unit_tb.sv
       - tb/cpu_core_tb.sv
       - tb/cpu_all_tb.sv
     file_type: systemVerilogSource
@@ -106,6 +113,13 @@ targets:
       - files_rtl
       - files_tb_decoder
     toplevel: decoder_tb
+
+  sim_div_unit:
+    <<: *sim_base
+    filesets:
+      - files_rtl
+      - files_tb_div_unit
+    toplevel: div_unit_tb
 
   sim_cpu_core:
     <<: *sim_base

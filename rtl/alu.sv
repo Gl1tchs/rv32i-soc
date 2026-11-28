@@ -77,4 +77,7 @@ module alu
         zero = (result == 32'd0);
     end
 
+    logic _unused_mul_prod;
+    assign _unused_mul_prod = &{1'b0, mul_prod[65:64]};
+
 endmodule

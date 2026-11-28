@@ -21,7 +21,11 @@ module decoder
     output logic mem_read,   // 1 = load from DMEM
     output logic branch,     // 1 = conditional branch (OP_BRANCH)
     output logic jump,       // 1 = unconditional PC-relative jump (OP_JAL)
-    output logic jalr        // 1 = register-indirect jump (OP_JALR)
+    output logic jalr,       // 1 = register-indirect jump (OP_JALR)
+
+    output logic is_div,
+    output logic div_signed,
+    output logic div_rem
 );
 
     logic [6:0] opcode;
@@ -39,16 +43,19 @@ module decoder
 
     always_comb begin
         // Safe defaults (prevents latches; NOP behavior by default)
-        alu_a_sel = ALU_A_RS1;
-        alu_b_sel = 1'b0;
-        alu_op    = ALU_ADD;
-        wb_sel    = WB_ALU;
-        reg_write = 1'b0;
-        mem_write = 1'b0;
-        mem_read  = 1'b0;
-        branch    = 1'b0;
-        jump      = 1'b0;
-        jalr      = 1'b0;
+        alu_a_sel  = ALU_A_RS1;
+        alu_b_sel  = 1'b0;
+        alu_op     = ALU_ADD;
+        wb_sel     = WB_ALU;
+        reg_write  = 1'b0;
+        mem_write  = 1'b0;
+        mem_read   = 1'b0;
+        branch     = 1'b0;
+        jump       = 1'b0;
+        jalr       = 1'b0;
+        is_div     = 1'b0;
+        div_signed = 1'b0;
+        div_rem    = 1'b0;
 
         case (opcode_e'(opcode))
             // R-type register-register ALU ops (add, sub, sll, slt, sltu, xor, srl, sra, or, and)
@@ -61,7 +68,35 @@ module decoder
                         F3_SLL: alu_op = ALU_MULH;
                         F3_SLT: alu_op = ALU_MULHSU;
                         F3_SLTU: alu_op = ALU_MULHU;
-                        default: alu_op = ALU_ADD;  // impl rem, div! 
+                        F3_XOR: begin
+                            // DIV
+                            is_div = 1'b1;
+                            div_signed = 1'b1;
+                            div_rem = 1'b0;
+                            wb_sel = WB_DIV;
+                        end
+                        F3_SR: begin
+                            // DIVU
+                            is_div = 1'b1;
+                            div_signed = 1'b0;
+                            div_rem = 1'b0;
+                            wb_sel = WB_DIV;
+                        end
+                        F3_OR: begin
+                            // REM
+                            is_div = 1'b1;
+                            div_signed = 1'b1;
+                            div_rem = 1'b1;
+                            wb_sel = WB_DIV;
+                        end
+                        F3_AND: begin
+                            // REMU
+                            is_div = 1'b1;
+                            div_signed = 1'b0;
+                            div_rem = 1'b1;
+                            wb_sel = WB_DIV;
+                        end
+                        default: alu_op = ALU_ADD;
                     endcase
                 end else begin
                     case (funct3_alu_e'(funct3))

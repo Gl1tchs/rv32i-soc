@@ -146,7 +146,7 @@ module soc_top_tb;
         assert ({dut.u_dmem.mem3[2], dut.u_dmem.mem2[2], dut.u_dmem.mem1[2], dut.u_dmem.mem0[2]} === 32'h0000_002A)
         else $fatal(1, "FAIL [soc_top]: GPIO readback stored in DMEM[2] mismatch");
 
-        $display("PASS: soc_top executed ROM .rodata, DMEM, timer, GPIO LED, and UART TX tests!");
+        $display("PASS: All soc_top tests passed.");
 `ifdef RUN_ALL_TB
         tb_done = 1'b1;
 `else

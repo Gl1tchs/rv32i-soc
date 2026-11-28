@@ -15,6 +15,9 @@ module decoder_tb;
     logic             branch;
     logic             jump;
     logic             jalr;
+    logic             is_div;
+    logic             div_signed;
+    logic             div_rem;
 
 `ifdef RUN_ALL_TB
     logic tb_done = 1'b0;
@@ -26,18 +29,22 @@ module decoder_tb;
                          input logic exp_b_sel, input alu_op_e exp_alu_op,
                          input wb_sel_e exp_wb_sel, input logic exp_reg_write,
                          input logic exp_mem_write, input logic exp_mem_read,
-                         input logic exp_branch, input logic exp_jump, input logic exp_jalr);
+                         input logic exp_branch, input logic exp_jump, input logic exp_jalr,
+                         input logic exp_is_div = 1'b0, input logic exp_div_signed = 1'b0,
+                         input logic exp_div_rem = 1'b0);
         inst = t_inst;
         #1;
 
         assert (alu_a_sel === exp_a_sel && alu_b_sel === exp_b_sel && alu_op === exp_alu_op &&
                 wb_sel === exp_wb_sel && reg_write === exp_reg_write &&
                 mem_write === exp_mem_write && mem_read === exp_mem_read &&
-                branch === exp_branch && jump === exp_jump && jalr === exp_jalr)
+                branch === exp_branch && jump === exp_jump && jalr === exp_jalr &&
+                is_div === exp_is_div && div_signed === exp_div_signed &&
+                div_rem === exp_div_rem)
         else
             $fatal(
                 1,
-                "FAIL [%s]: inst=0x%08h a_sel=%s b_sel=%b op=%s wb=%s rw=%b mw=%b mr=%b br=%b j=%b jalr=%b",
+                "FAIL [decoder/%s]: inst=0x%08h a_sel=%s b_sel=%b op=%s wb=%s rw=%b mw=%b mr=%b br=%b j=%b jalr=%b div=%b/%b/%b",
                 label,
                 t_inst,
                 alu_a_sel.name(),
@@ -49,7 +56,10 @@ module decoder_tb;
                 mem_read,
                 branch,
                 jump,
-                jalr
+                jalr,
+                is_div,
+                div_signed,
+                div_rem
             );
     endtask
 
@@ -77,6 +87,29 @@ module decoder_tb;
         check("OR", 32'h0020_E1B3, ALU_A_RS1, 1'b0, ALU_OR, WB_ALU, 1, 0, 0, 0, 0, 0);
         check("AND", 32'h0020_F1B3, ALU_A_RS1, 1'b0, ALU_AND, WB_ALU, 1, 0, 0, 0, 0, 0);
 
+        // RV32M Multiply & Divide instructions (funct7 = 7'b0000001, OP_REG = 7'b0110011)
+        check("MUL", encode_r(7'b0000001, 5'd2, 5'd1, 3'b000, 5'd3, 7'b0110011), ALU_A_RS1, 1'b0,
+              ALU_MUL, WB_ALU, 1, 0, 0, 0, 0, 0);
+        check("MULH", encode_r(7'b0000001, 5'd2, 5'd1, 3'b001, 5'd3, 7'b0110011), ALU_A_RS1, 1'b0,
+              ALU_MULH, WB_ALU, 1, 0, 0, 0, 0, 0);
+        check("MULHSU", encode_r(7'b0000001, 5'd2, 5'd1, 3'b010, 5'd3, 7'b0110011), ALU_A_RS1, 1'b0,
+              ALU_MULHSU, WB_ALU, 1, 0, 0, 0, 0, 0);
+        check("MULHU", encode_r(7'b0000001, 5'd2, 5'd1, 3'b011, 5'd3, 7'b0110011), ALU_A_RS1, 1'b0,
+              ALU_MULHU, WB_ALU, 1, 0, 0, 0, 0, 0);
+
+        check("DIV", encode_r(7'b0000001, 5'd2, 5'd1, 3'b100, 5'd3, 7'b0110011), ALU_A_RS1, 1'b0,
+              ALU_ADD, WB_DIV, 1, 0, 0, 0, 0, 0, .exp_is_div(1'b1), .exp_div_signed(1'b1),
+              .exp_div_rem(1'b0));
+        check("DIVU", encode_r(7'b0000001, 5'd2, 5'd1, 3'b101, 5'd3, 7'b0110011), ALU_A_RS1, 1'b0,
+              ALU_ADD, WB_DIV, 1, 0, 0, 0, 0, 0, .exp_is_div(1'b1), .exp_div_signed(1'b0),
+              .exp_div_rem(1'b0));
+        check("REM", encode_r(7'b0000001, 5'd2, 5'd1, 3'b110, 5'd3, 7'b0110011), ALU_A_RS1, 1'b0,
+              ALU_ADD, WB_DIV, 1, 0, 0, 0, 0, 0, .exp_is_div(1'b1), .exp_div_signed(1'b1),
+              .exp_div_rem(1'b1));
+        check("REMU", encode_r(7'b0000001, 5'd2, 5'd1, 3'b111, 5'd3, 7'b0110011), ALU_A_RS1, 1'b0,
+              ALU_ADD, WB_DIV, 1, 0, 0, 0, 0, 0, .exp_is_div(1'b1), .exp_div_signed(1'b0),
+              .exp_div_rem(1'b1));
+
         // Custom R-Type instructions
         check("VDOT", encode_r(7'b0000000, 5'd2, 5'd1, 3'b000, 5'd3, 7'h0B  /* CUSTOM0 */),
               ALU_A_RS1, 1'b0, ALU_VDOT4, WB_ALU, 1, 0, 0, 0, 0, 0);
@@ -92,7 +125,7 @@ module decoder_tb;
         else
             $fatal(
                 1,
-                "FAIL: Field extraction mismatch rd=%0d rs1=%0d rs2=%0d f3=%b",
+                "FAIL [decoder]: Field extraction mismatch rd=%0d rs1=%0d rs2=%0d f3=%b",
                 rd,
                 rs1,
                 rs2,
@@ -135,3 +168,4 @@ module decoder_tb;
     end
 
 endmodule
+

@@ -44,7 +44,7 @@ module regfile_tb;
         #1;
 
         assert (rdata1 === 32'hDEAD_BEEF)
-        else $fatal(1, "FAIL: x4 expected 0xDEAD_BEEF, got 0x%08h", rdata1);
+        else $fatal(1, "FAIL [regfile]: x4 expected 0xDEAD_BEEF, got 0x%08h", rdata1);
 
 
         write_reg(5'd7, 32'hFFFF_FFFF);
@@ -52,14 +52,14 @@ module regfile_tb;
         #1;
 
         assert (rdata2 === 32'hFFFF_FFFF)
-        else $fatal(1, "FAIL: x7 expected 0xFFFF_FFFF, got 0x%08h", rdata2);
+        else $fatal(1, "FAIL [regfile]: x7 expected 0xFFFF_FFFF, got 0x%08h", rdata2);
 
         write_reg(5'd0, 32'hDEAD_BEEF);
         raddr1 = 5'd0;
         #1;
 
         assert (rdata1 === 32'h0000_0000)
-        else $fatal(1, "FAIL, x0 expected 0x0000_0000, got 0x%08h", rdata1);
+        else $fatal(1, "FAIL [regfile]: x0 expected 0x0000_0000, got 0x%08h", rdata1);
 
         $display("PASS: All regfile tests passed.");
 `ifdef RUN_ALL_TB
