@@ -1,0 +1,8 @@
+--target=riscv32
+-march=rv32im
+-mabi=ilp32
+-ffreestanding
+-Ihal
+-I../vendor/nanoprintf
+-Wall
+-Wextra
