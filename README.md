@@ -1,10 +1,10 @@
-# rv32i implementation in system-verilog
+# rv32im implementation in system-verilog
 
 A weekend project I have worked on to understand computer architecture in a deeper level.
 
 ---
 
-It is a single pipeline RISCV32I instruction set decoder, executor with custom vector operations (because why not).
+It is a single pipeline RISCV32IM instruction set decoder, executor with custom vector operations (because why not).
 
 Also check out sw/zig and sw/rust branches! I was interesed in running other languages on the CPU so implemented the same software in zig and rust.
 
