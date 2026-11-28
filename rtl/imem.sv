@@ -3,10 +3,13 @@ module imem #(
     parameter string HEX_FILE = "program.hex"
 ) (
     input  logic        clk,
-    // Instruction fetch port (driven by next_pc, sampled on posedge clk)
+    // Port A: synchronous write (bootloader) or instruction fetch (CPU) on posedge clk
+    input  logic        we,
+    input  logic [31:0] waddr,
+    input  logic [31:0] wdata,
     input  logic [31:0] addr,
     output logic [31:0] rdata,
-    // Data read port for .rodata / .data initialization (sampled on negedge clk)
+    // Port B: synchronous data read for .rodata / .data initialization (sampled on negedge clk)
     input  logic [31:0] d_addr,
     output logic [31:0] d_rdata
 );
@@ -26,9 +29,16 @@ module imem #(
         end
     end
 
-    // Port A: synchronous instruction fetch on posedge clk
+    logic [ADDR_W-1:0] port_a_addr;
+    assign port_a_addr = we ? waddr[ADDR_W+1:2] : addr[ADDR_W+1:2];
+
+    // Port A: synchronous bootloader write or CPU instruction fetch on posedge clk
     always_ff @(posedge clk) begin
-        rdata <= mem[addr[ADDR_W+1:2]];
+        if (we) begin
+            mem[port_a_addr] <= wdata;
+        end else begin
+            rdata <= mem[port_a_addr];
+        end
     end
 
     // Port B: synchronous data read on negedge clk (matches dmem read timing)
@@ -37,6 +47,11 @@ module imem #(
     end
 
     logic _unused_addr;
-    assign _unused_addr = &{1'b0, addr[31:ADDR_W+2], addr[1:0], d_addr[31:ADDR_W+2], d_addr[1:0]};
+    assign _unused_addr = &{
+        1'b0,
+        addr[31:ADDR_W+2], addr[1:0],
+        waddr[31:ADDR_W+2], waddr[1:0],
+        d_addr[31:ADDR_W+2], d_addr[1:0]
+    };
 
 endmodule

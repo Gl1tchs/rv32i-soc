@@ -1,2 +1,5 @@
 build/
 fusesoc.conf
+__pycache__/
+nvim.log
+.DS_Store
