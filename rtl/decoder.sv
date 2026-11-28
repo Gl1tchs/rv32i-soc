@@ -55,17 +55,27 @@ module decoder
             OP_REG: begin
                 reg_write = 1'b1;
                 alu_b_sel = 1'b0;
-                case (funct3_alu_e'(funct3))
-                    F3_ADD_SUB: alu_op = funct7[5] ? ALU_SUB : ALU_ADD;
-                    F3_SLL:     alu_op = ALU_SLL;
-                    F3_SLT:     alu_op = ALU_SLT;
-                    F3_SLTU:    alu_op = ALU_SLTU;
-                    F3_XOR:     alu_op = ALU_XOR;
-                    F3_SR:      alu_op = funct7[5] ? ALU_SRA : ALU_SRL;
-                    F3_OR:      alu_op = ALU_OR;
-                    F3_AND:     alu_op = ALU_AND;
-                    default:    alu_op = ALU_ADD;
-                endcase
+                if (funct7 == F7_MULDIV) begin
+                    case (funct3)
+                        F3_ADD_SUB: alu_op = ALU_MUL;
+                        F3_SLL: alu_op = ALU_MULH;
+                        F3_SLT: alu_op = ALU_MULHSU;
+                        F3_SLTU: alu_op = ALU_MULHU;
+                        default: alu_op = ALU_ADD;  // impl rem, div! 
+                    endcase
+                end else begin
+                    case (funct3_alu_e'(funct3))
+                        F3_ADD_SUB: alu_op = funct7[5] ? ALU_SUB : ALU_ADD;
+                        F3_SLL:     alu_op = ALU_SLL;
+                        F3_SLT:     alu_op = ALU_SLT;
+                        F3_SLTU:    alu_op = ALU_SLTU;
+                        F3_XOR:     alu_op = ALU_XOR;
+                        F3_SR:      alu_op = funct7[5] ? ALU_SRA : ALU_SRL;
+                        F3_OR:      alu_op = ALU_OR;
+                        F3_AND:     alu_op = ALU_AND;
+                        default:    alu_op = ALU_ADD;
+                    endcase
+                end
             end
 
             // I-type immediate ALU ops (addi, slti, sltiu, xori, ori, andi, slli, srli, srai)

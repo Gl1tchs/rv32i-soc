@@ -16,21 +16,24 @@ package cpu_pkg;
         OP_CUSTOM0 = 7'b0001011
     } opcode_e;
 
-    // Complete RV32I ALU Operations
-    typedef enum logic [3:0] {
-        ALU_ADD = 4'b0000,
-        ALU_SUB = 4'b0001,
-        ALU_SLL = 4'b0010,
-        ALU_SLT = 4'b0011,
-        ALU_SLTU = 4'b0100,
-        ALU_XOR = 4'b0101,
-        ALU_SRL = 4'b0110,
-        ALU_SRA = 4'b0111,
-        ALU_OR = 4'b1000,
-        ALU_AND = 4'b1001,
-        ALU_VDOT4 = 4'b1010,
-        ALU_VDOT4U = 4'b1011,
-        ALU_VADD4 = 4'b1101
+    typedef enum logic [4:0] {
+        ALU_ADD    = 5'd0,
+        ALU_SUB    = 5'd1,
+        ALU_SLL    = 5'd2,
+        ALU_SLT    = 5'd3,
+        ALU_SLTU   = 5'd4,
+        ALU_XOR    = 5'd5,
+        ALU_SRL    = 5'd6,
+        ALU_SRA    = 5'd7,
+        ALU_OR     = 5'd8,
+        ALU_AND    = 5'd9,
+        ALU_VDOT4  = 5'd10,
+        ALU_VDOT4U = 5'd11,
+        ALU_VADD4  = 5'd12,
+        ALU_MUL    = 5'd13,
+        ALU_MULH   = 5'd14,
+        ALU_MULHSU = 5'd15,
+        ALU_MULHU  = 5'd16
     } alu_op_e;
 
     // Selects ALU Operand A
@@ -90,6 +93,13 @@ package cpu_pkg;
         F3_VDOT4U = 3'b001,
         F3_VADD4  = 3'b010
     } funct3_v4_e;
+
+
+    typedef enum logic [6:0] {
+        F7_NORMAL = 7'b0000000, // ADD, SLL, SLT, SLTU, XOR, SRL, OR, AND
+        F7_ALT    = 7'b0100000, // SUB, SRA
+        F7_MULDIV = 7'b0000001  // MUL, MULH, MULHSU, MULHU
+    } funct7_op_reg_e;
 
 endpackage
 

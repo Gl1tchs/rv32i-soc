@@ -25,5 +25,7 @@ make sw # to rebuild firmware
 
 I will try to implement some more features in the future when I have time to do so such as:
 
+- [x] mul / mulh extension
+- [ ] div / rem extension and complete rv32m implementation
 - [ ] Simple bootloader over UART so that I don't have to resynthetize the code and flash again
-- [ ] Vector registry 
+- [ ] Vector registry: Vector registry file on distributed shadow sram

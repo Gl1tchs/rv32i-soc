@@ -17,7 +17,7 @@ ifneq ($(RISCV_PREFIX),)
   OBJCOPY := $(RISCV_PREFIX)objcopy
   OBJDUMP := $(RISCV_PREFIX)objdump
   SIZE    := $(RISCV_PREFIX)size
-  COMMON_FLAGS := -march=rv32i -mabi=ilp32 -ffreestanding -nostdlib -O2 -Wall -Wextra -ffunction-sections -fdata-sections
+  COMMON_FLAGS := -march=rv32im -mabi=ilp32 -ffreestanding -nostdlib -O2 -Wall -Wextra -ffunction-sections -fdata-sections
   ASFLAGS := $(COMMON_FLAGS)
   CFLAGS  := $(COMMON_FLAGS)
   LDFLAGS := $(COMMON_FLAGS) -T link.ld -Wl,--gc-sections
@@ -30,7 +30,7 @@ else
   OBJCOPY := $(if $(LLVM_BIN),$(LLVM_BIN)/llvm-objcopy,llvm-objcopy)
   OBJDUMP := $(if $(LLVM_BIN),$(LLVM_BIN)/llvm-objdump,llvm-objdump)
   SIZE    := $(if $(LLVM_BIN),$(LLVM_BIN)/llvm-size,llvm-size)
-  COMMON_FLAGS := --target=riscv32 -march=rv32i -mabi=ilp32 -ffreestanding -nostdlib -O2 -Wall -Wextra -fno-builtin -ffunction-sections -fdata-sections
+  COMMON_FLAGS := --target=riscv32 -march=rv32im -mabi=ilp32 -ffreestanding -nostdlib -O2 -Wall -Wextra -fno-builtin -ffunction-sections -fdata-sections
   ASFLAGS := $(COMMON_FLAGS)
   CFLAGS  := $(COMMON_FLAGS)
   LDFLAGS := -T link.ld --gc-sections
@@ -60,7 +60,7 @@ $(HEX): $(BIN) ../scripts/bin2hex.py
 	python3 ../scripts/bin2hex.py $< $@
 
 disasm: $(ELF)
-	$(OBJDUMP) -d -M numeric $(ELF) > $(DIS)
+	$(OBJDUMP) -d -M numeric --mattr=+m $(ELF) > $(DIS)
 	@echo "Wrote $(DIS)"
 
 size: $(ELF)

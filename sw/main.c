@@ -6,7 +6,9 @@
 
 int main(void)
 {
-    uint32_t count = 0;
+    uint32_t count = 1;
+
+    volatile uint32_t factor = 2;
 
     led_write(0x00U);
     uart_puts("RV32I SoC ready (Tang Nano 20K, 27 MHz, 115200 8N1)\r\n");
@@ -45,6 +47,6 @@ int main(void)
         }
         uart_puts("]\r\n");
 
-        count++;
+        count = count * factor;
     }
 }
