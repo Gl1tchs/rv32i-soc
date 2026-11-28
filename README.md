@@ -29,7 +29,7 @@ make sw # to rebuild firmware
 
 ## UART Bootloader
 
-The SoC includes a hardware UART bootloader (`rtl/uart_bootloader.sv` + `rtl/uart_rx.sv`) wired to the Tang Nano 20K on-board USB-UART (TX pin 69, RX pin 70, 115200 8N1). You can upload any flat `.bin` image (up to 16 KB) at any time without resynthesizing or pressing reset:
+The SoC includes a 2 KB C Boot ROM (`sw/bootrom/main.c` baked into `rtl/bootrom.sv` at `0x0002_0000`) with a tiny hardware `"RVBL"` reset trigger in `rtl/soc_top.sv` wired to the Tang Nano 20K on-board USB-UART (TX pin 69, RX pin 70, 115200 8N1). You can upload any flat `.bin` image (up to 16 KB) at any time without resynthesizing or pressing reset:
 
 - **Host -> FPGA**: `"RVBL"` (4B magic) + `length` (4B LE) + `payload` (`length` bytes) + `CRC-32` (4B LE, IEEE 802.3 over `length || payload`)
 - **FPGA -> Host**: `0xA5` + status byte (`'K'` OK & rebooted, `'L'` length error, `'C'` CRC mismatch, `'T'` timeout)

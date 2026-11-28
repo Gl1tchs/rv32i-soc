@@ -7,11 +7,11 @@ filesets:
     depend:
       - berke:cpu:rv32i_core:0.1.0
     files:
+      - rtl/bootrom.sv
       - rtl/imem.sv
       - rtl/dmem.sv
       - rtl/uart_tx.sv
       - rtl/uart_rx.sv
-      - rtl/uart_bootloader.sv
       - rtl/soc_top.sv
     file_type: systemVerilogSource
 
@@ -22,6 +22,12 @@ filesets:
       - constr/yosys_slang.tcl:
           file_type: user
           copyto: yosys_slang.tcl
+
+  files_bootrom:
+    files:
+      - sw/build/bootrom.hex:
+          file_type: user
+          copyto: bootrom.hex
 
   files_firmware:
     files:
@@ -39,11 +45,6 @@ filesets:
       - tb/uart_rx_tb.sv
     file_type: systemVerilogSource
 
-  files_tb_uart_bootloader:
-    files:
-      - tb/uart_bootloader_tb.sv
-    file_type: systemVerilogSource
-
   files_tb_soc_top:
     files:
       - tb/soc_top_tb.sv
@@ -59,7 +60,6 @@ filesets:
       - tb/cpu_core_tb.sv
       - tb/uart_tx_tb.sv
       - tb/uart_rx_tb.sv
-      - tb/uart_bootloader_tb.sv
       - tb/soc_top_tb.sv
       - tb/soc_all_tb.sv
     file_type: systemVerilogSource
@@ -109,17 +109,11 @@ targets:
       - files_tb_uart_rx
     toplevel: uart_rx_tb
 
-  sim_uart_bootloader:
-    <<: *sim_base
-    filesets:
-      - files_soc
-      - files_tb_uart_bootloader
-    toplevel: uart_bootloader_tb
-
   sim_soc_top:
     <<: *sim_base
     filesets:
       - files_soc
+      - files_bootrom
       - files_tb_soc_top
     toplevel: soc_top_tb
 
@@ -127,6 +121,7 @@ targets:
     <<: *sim_base
     filesets:
       - files_soc
+      - files_bootrom
       - files_tb_all
     parameters:
       - RUN_ALL_TB=true
@@ -148,6 +143,7 @@ targets:
     filesets: &tangnano20k_filesets
       - files_soc
       - files_constr
+      - files_bootrom
       - files_firmware
     toplevel: soc_top
 

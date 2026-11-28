@@ -13,6 +13,7 @@
 #define TIMER_CYCLES  (*(volatile uint32_t*)(MMIO_BASE + 0x0CUL))
 #define UART_RX_DATA  (*(volatile uint32_t*)(MMIO_BASE + 0x10UL))
 #define UART_RX_VALID (*(volatile uint32_t*)(MMIO_BASE + 0x14UL))
+#define BOOT_STATUS   (*(volatile uint32_t*)(MMIO_BASE + 0x18UL))
 
 static inline void led_write(uint32_t mask) { GPIO_LED = mask & 0x3FU; }
 

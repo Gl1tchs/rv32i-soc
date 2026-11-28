@@ -14,12 +14,13 @@ module soc_top_tb;
 `endif
 
     soc_top #(
-        .HEX_FILE           (""),
-        .CLK_FREQ           (CLK_FREQ),
-        .BAUD_RATE          (BAUD_RATE),
-        .IMEM_WORDS         (256),
-        .DMEM_WORDS         (256),
-        .BOOT_TIMEOUT_CYCLES(CLKS_PER_BIT * 50)
+        .HEX_FILE     (""),
+        .BOOTROM_HEX  ("bootrom.hex"),
+        .CLK_FREQ     (CLK_FREQ),
+        .BAUD_RATE    (BAUD_RATE),
+        .IMEM_WORDS   (256),
+        .DMEM_WORDS   (256),
+        .BOOTROM_WORDS(512)
     ) dut (
         .clk_27m(clk_27m),
         .btn_s1 (btn_s1),

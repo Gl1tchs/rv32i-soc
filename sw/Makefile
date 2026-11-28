@@ -22,6 +22,12 @@ HAL_HDRS   := $(wildcard $(HAL_DIR)/*.h)
 OBJS := $(patsubst %.S,$(BUILD_DIR)/obj/%.o,$(HAL_SRCS_S)) \
         $(patsubst %.c,$(BUILD_DIR)/obj/%.o,$(HAL_SRCS_C) $(APP_SRCS))
 
+BOOTROM_LINKER := bootrom/link.ld
+BOOTROM_OBJS   := $(BUILD_DIR)/obj/$(HAL_DIR)/crt0.o $(BUILD_DIR)/obj/bootrom/main.o
+BOOTROM_ELF    := $(BUILD_DIR)/bootrom.elf
+BOOTROM_BIN    := $(BUILD_DIR)/bootrom.bin
+BOOTROM_HEX    := $(BUILD_DIR)/bootrom.hex
+
 APP_ELF := $(BUILD_DIR)/$(APP).elf
 APP_BIN := $(BUILD_DIR)/$(APP).bin
 APP_HEX := $(BUILD_DIR)/$(APP).hex
@@ -47,8 +53,8 @@ ifneq ($(RISCV_PREFIX),)
   COMMON_FLAGS := -march=rv32im -mabi=ilp32 -ffreestanding -nostdlib -O2 -Wall -Wextra -ffunction-sections -fdata-sections $(IFLAGS)
   ASFLAGS := $(COMMON_FLAGS)
   CFLAGS  := $(COMMON_FLAGS)
-  LDFLAGS := $(COMMON_FLAGS) -T $(LINKER) -Wl,--gc-sections
-  LINK_CMD = $(LD) $(LDFLAGS) $(OBJS) -o $@
+  LINK_APP     = $(LD) $(COMMON_FLAGS) -T $(LINKER) -Wl,--gc-sections $(OBJS) -o $@
+  LINK_BOOTROM = $(LD) $(COMMON_FLAGS) -T $(BOOTROM_LINKER) -Wl,--gc-sections $(BOOTROM_OBJS) -o $@
 else
   LLVM_BIN ?= $(firstword $(foreach d,/opt/homebrew/opt/llvm@22/bin /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin,$(if $(wildcard $(d)/clang),$(d))))
   LLD_BIN  ?= $(firstword $(foreach d,/opt/homebrew/opt/lld@22/bin /opt/homebrew/opt/lld/bin /usr/local/opt/lld/bin $(LLVM_BIN),$(if $(wildcard $(d)/ld.lld),$(d))))
@@ -60,28 +66,44 @@ else
   COMMON_FLAGS := --target=riscv32 -march=rv32im -mabi=ilp32 -ffreestanding -nostdlib -O2 -Wall -Wextra -fno-builtin -ffunction-sections -fdata-sections $(IFLAGS)
   ASFLAGS := $(COMMON_FLAGS)
   CFLAGS  := $(COMMON_FLAGS)
-  LDFLAGS := -T $(LINKER) --gc-sections
-  LINK_CMD = $(LD) $(LDFLAGS) $(OBJS) -o $@
+  LINK_APP     = $(LD) -T $(LINKER) --gc-sections $(OBJS) -o $@
+  LINK_BOOTROM = $(LD) -T $(BOOTROM_LINKER) --gc-sections $(BOOTROM_OBJS) -o $@
 endif
 
-.PHONY: all disasm size list clean
+.PHONY: all bootrom disasm size list clean
 
-all: $(APP_HEX) $(APP_BIN) $(APP_ELF)
+all: $(BOOTROM_HEX) $(APP_HEX) $(APP_BIN) $(APP_ELF)
 	@cmp -s $(APP_ELF) $(ELF) || cp $(APP_ELF) $(ELF)
 	@cmp -s $(APP_BIN) $(BIN) || cp $(APP_BIN) $(BIN)
 	@cmp -s $(APP_HEX) $(HEX) || cp $(APP_HEX) $(HEX)
+
+bootrom: $(BOOTROM_HEX)
 
 $(BUILD_DIR)/obj/%.o: %.S
 	@mkdir -p $(dir $@)
 	$(CC) $(ASFLAGS) -c $< -o $@
 
+$(BUILD_DIR)/obj/bootrom/%.o: bootrom/%.c $(HAL_HDRS)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -Os -c $< -o $@
+
 $(BUILD_DIR)/obj/%.o: %.c $(HAL_HDRS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+$(BOOTROM_ELF): $(BOOTROM_OBJS) $(BOOTROM_LINKER)
+	@mkdir -p $(dir $@)
+	$(LINK_BOOTROM)
+
+$(BOOTROM_BIN): $(BOOTROM_ELF)
+	$(OBJCOPY) -O binary $< $@
+
+$(BOOTROM_HEX): $(BOOTROM_BIN) ../scripts/bin2hex.py
+	python3 ../scripts/bin2hex.py $< $@
+
 $(APP_ELF): $(OBJS) $(LINKER)
 	@mkdir -p $(dir $@)
-	$(LINK_CMD)
+	$(LINK_APP)
 
 $(APP_BIN): $(APP_ELF)
 	$(OBJCOPY) -O binary $< $@
@@ -94,8 +116,8 @@ disasm: $(APP_ELF)
 	@cp $(APP_DIS) $(DIS)
 	@echo "Wrote $(APP_DIS)"
 
-size: $(APP_ELF)
-	$(SIZE) $(APP_ELF)
+size: $(BOOTROM_ELF) $(APP_ELF)
+	$(SIZE) $(BOOTROM_ELF) $(APP_ELF)
 
 list:
 	@echo "Apps:  $(notdir $(wildcard apps/*))"
